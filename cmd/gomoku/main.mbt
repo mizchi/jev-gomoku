@@ -5,8 +5,8 @@
 /// (win/block hints and line-run info computed in code). If the API fails or
 /// returns something unusable, a built-in fallback decides the move.
 struct Options {
-  games : Int
-  board_size : Int
+  games : Int32
+  board_size : Int32
   player1 : String
   player2 : String
   api_key : String
@@ -17,13 +17,13 @@ struct Options {
 
 ///|
 struct MoveInfo {
-  row : Int
-  col : Int
+  row : Int32
+  col : Int32
   name : String
   confidence : Double
   fallback : Bool
-  input_tokens : Int
-  output_tokens : Int
+  input_tokens : Int32
+  output_tokens : Int32
 }
 
 ///|
@@ -148,7 +148,7 @@ fn opt_value(matches : @argparse.Matches, key : String) -> String? {
 }
 
 ///|
-fn int_option(matches : @argparse.Matches, key : String, dflt : Int) -> Int {
+fn int_option(matches : @argparse.Matches, key : String, dflt : Int32) -> Int32 {
   match opt_value(matches, key) {
     Some(t) => @string.from_str(t) catch { _ => dflt }
     None => dflt
@@ -156,7 +156,11 @@ fn int_option(matches : @argparse.Matches, key : String, dflt : Int) -> Int {
 }
 
 ///|
-async fn play_game(opts : Options, client : @lib.Client, game_no : Int) -> Unit {
+async fn play_game(
+  opts : Options,
+  client : @lib.Client,
+  game_no : Int32,
+) -> Unit {
   let board = @game.Board::new(opts.board_size)
   let history : Array[String] = []
   let mut winner = 0
@@ -265,7 +269,7 @@ async fn play_game(opts : Options, client : @lib.Client, game_no : Int) -> Unit 
 async fn pick_move(
   client : @lib.Client,
   board : @game.Board,
-  stone : Int,
+  stone : Int32,
   model : String,
   history : Array[String],
 ) -> MoveInfo {
@@ -329,7 +333,7 @@ async fn pick_move(
 
 ///|
 /// Win > block > nearest to center. Used when Jev cannot answer.
-fn default_move(board : @game.Board, stone : Int) -> (Int, Int) {
+fn default_move(board : @game.Board, stone : Int32) -> (Int32, Int32) {
   let opp = @game.STONE_X + @game.STONE_O - stone
   let cands = board.candidates()
   for (r, c) in cands {
@@ -359,9 +363,9 @@ fn default_move(board : @game.Board, stone : Int) -> (Int, Int) {
 /// Short per-cell evaluation for the Jev choice question.
 fn describe_candidate(
   board : @game.Board,
-  r : Int,
-  c : Int,
-  stone : Int,
+  r : Int32,
+  c : Int32,
+  stone : Int32,
 ) -> String {
   let opp = @game.STONE_X + @game.STONE_O - stone
   let (my_run, my_open) = board.line_info(r, c, stone)
@@ -386,7 +390,7 @@ fn clamp(s : String) -> String {
 }
 
 ///|
-fn format_ms(ms : Int) -> String {
+fn format_ms(ms : Int32) -> String {
   if ms < 1000 {
     "\{ms} ms"
   } else {

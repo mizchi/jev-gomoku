@@ -2,22 +2,22 @@
 /// Pure Gomoku (five-in-a-row) game logic: board, moves, win detection,
 /// candidate generation, coordinates, and rendering. No IO, no API.
 pub(all) struct Board {
-  size : Int
-  grid : Array[Array[Int]]
+  size : Int32
+  grid : Array[Array[Int32]]
 }
 
 ///|
-pub const EMPTY : Int = 0
+pub const EMPTY : Int32 = 0
 
 ///|
-pub const STONE_X : Int = 1
+pub const STONE_X : Int32 = 1
 
 ///|
-pub const STONE_O : Int = 2
+pub const STONE_O : Int32 = 2
 
 ///|
-pub fn Board::new(size : Int) -> Board {
-  let rows : Array[Array[Int]] = Array::make(size, [])
+pub fn Board::new(size : Int32) -> Board {
+  let rows : Array[Array[Int32]] = Array::make(size, [])
   for i in 0..<size {
     rows[i] = Array::make(size, 0)
   }
@@ -25,12 +25,12 @@ pub fn Board::new(size : Int) -> Board {
 }
 
 ///|
-pub fn Board::in_bounds(self : Board, r : Int, c : Int) -> Bool {
+pub fn Board::in_bounds(self : Board, r : Int32, c : Int32) -> Bool {
   r >= 0 && r < self.size && c >= 0 && c < self.size
 }
 
 ///|
-pub fn Board::stone_at(self : Board, r : Int, c : Int) -> Int {
+pub fn Board::stone_at(self : Board, r : Int32, c : Int32) -> Int32 {
   if self.in_bounds(r, c) {
     self.grid[r][c]
   } else {
@@ -39,12 +39,12 @@ pub fn Board::stone_at(self : Board, r : Int, c : Int) -> Int {
 }
 
 ///|
-pub fn Board::place(self : Board, r : Int, c : Int, stone : Int) -> Unit {
+pub fn Board::place(self : Board, r : Int32, c : Int32, stone : Int32) -> Unit {
   self.grid[r][c] = stone
 }
 
 ///|
-pub fn Board::count_stones(self : Board) -> Int {
+pub fn Board::count_stones(self : Board) -> Int32 {
   let mut n = 0
   for r in 0..<self.size {
     for c in 0..<self.size {
@@ -66,10 +66,10 @@ pub fn Board::is_full(self : Board) -> Bool {
 /// itself as if it held `stone`. Used to decide where playing wins/blocks.
 pub fn Board::line_of_stone(
   self : Board,
-  row : Int,
-  col : Int,
-  stone : Int,
-) -> Int {
+  row : Int32,
+  col : Int32,
+  stone : Int32,
+) -> Int32 {
   let (run, _) = self.line_info(row, col, stone)
   run
 }
@@ -80,10 +80,10 @@ pub fn Board::line_of_stone(
 /// empty on the board.
 pub fn Board::line_info(
   self : Board,
-  row : Int,
-  col : Int,
-  stone : Int,
-) -> (Int, Bool) {
+  row : Int32,
+  col : Int32,
+  stone : Int32,
+) -> (Int32, Bool) {
   let dirs = [(0, 1), (1, 0), (1, 1), (1, -1)]
   let mut best_run = 1
   let mut best_open = false
@@ -117,7 +117,12 @@ pub fn Board::line_info(
 
 ///|
 /// True when placing `stone` at (row, col) completes five in a row.
-pub fn Board::has_won(self : Board, row : Int, col : Int, stone : Int) -> Bool {
+pub fn Board::has_won(
+  self : Board,
+  row : Int32,
+  col : Int32,
+  stone : Int32,
+) -> Bool {
   self.line_of_stone(row, col, stone) >= 5
 }
 
@@ -125,7 +130,7 @@ pub fn Board::has_won(self : Board, row : Int, col : Int, stone : Int) -> Bool {
 /// Candidate moves, row-major: empty cells within Chebyshev distance 2 of any
 /// stone (immediate win/block cells are always within distance 1). An empty
 /// board yields the center cell.
-pub fn Board::candidates(self : Board) -> Array[(Int, Int)] {
+pub fn Board::candidates(self : Board) -> Array[(Int32, Int32)] {
   if self.count_stones() == 0 {
     let mid = self.size / 2
     return [(mid, mid)]
@@ -149,7 +154,7 @@ pub fn Board::candidates(self : Board) -> Array[(Int, Int)] {
       }
     }
   }
-  let out : Array[(Int, Int)] = []
+  let out : Array[(Int32, Int32)] = []
   for r in 0..<self.size {
     for c in 0..<self.size {
       if near[r][c] {
@@ -162,12 +167,12 @@ pub fn Board::candidates(self : Board) -> Array[(Int, Int)] {
 
 ///|
 /// Cell name "c8": column letter (a..) then row number (1..).
-pub fn cell_name(r : Int, c : Int) -> String {
+pub fn cell_name(r : Int32, c : Int32) -> String {
   "\{col_label(c)}\{r + 1}"
 }
 
 ///|
-pub fn parse_cell(name : String) -> (Int, Int)? {
+pub fn parse_cell(name : String) -> (Int32, Int32)? {
   guard name.length() >= 2 else { return None }
   let letter = name[0]
   if letter < 'a' || letter > 'z' {
@@ -175,7 +180,7 @@ pub fn parse_cell(name : String) -> (Int, Int)? {
   }
   let col = (letter - 'a').to_int()
   let row_text = name[1:]
-  let n : Int = @string.from_str(row_text) catch { _ => return None }
+  let n : Int32 = @string.from_str(row_text) catch { _ => return None }
   if n < 1 {
     return None
   }
@@ -183,7 +188,7 @@ pub fn parse_cell(name : String) -> (Int, Int)? {
 }
 
 ///|
-fn col_label(c : Int) -> String {
+fn col_label(c : Int32) -> String {
   "\{Int::unsafe_to_char(97 + c)}"
 }
 
