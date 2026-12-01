@@ -3,15 +3,17 @@ package "mizchi/jev-playground/lib"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
 
 // Errors
+#derive(@debug.Debug)
 pub(all) suberror ApiError {
-  Http(Int, String, String)
+  Http(Int32, String, String)
   InvalidResponse(String)
-} derive(@debug.Debug)
+}
 
 // Types and methods
 pub(all) enum Answer {
@@ -19,8 +21,8 @@ pub(all) enum Answer {
   ChoiceAnswer(String, Double, Map[String, Double])
   ScoreAnswer(Double, Double, Map[String, String], Map[String, Double])
 }
-pub fn Answer::from_json(Json) -> Self raise
-pub fn Answer::to_json(Self) -> Json
+pub fn Answer::from_json(@json.Json) -> Self raise
+pub fn Answer::to_json(Self) -> @json.Json
 
 pub struct Client {
   api_key : String
@@ -36,32 +38,32 @@ pub(all) struct Model {
   description : String
   release_date : String
 }
-pub fn Model::from_json(Json) -> Self raise
-pub fn Model::to_json(Self) -> Json
+pub fn Model::from_json(@json.Json) -> Self raise
+pub fn Model::to_json(Self) -> @json.Json
 
 pub(all) enum Question {
   Noul(String?, String?, String?)
   Choice(String?, Map[String, String])
   Score(String?, Array[String])
 }
-pub fn Question::from_json(Json) -> Self raise
-pub fn Question::to_json(Self) -> Json
+pub fn Question::from_json(@json.Json) -> Self raise
+pub fn Question::to_json(Self) -> @json.Json
 
 pub(all) struct SystemOneRequest {
-  state : Json
+  state : @json.Json
   model : String
   questions : Map[String, Question]
 }
-pub fn SystemOneRequest::to_json(Self) -> Json
+pub fn SystemOneRequest::to_json(Self) -> @json.Json
 
 pub(all) struct SystemOneResponse {
   model : String
   answers : Map[String, Answer]
-  input_tokens : Int
-  output_tokens : Int
+  input_tokens : Int32
+  output_tokens : Int32
 }
-pub fn SystemOneResponse::from_json(Json) -> Self raise
-pub fn SystemOneResponse::to_json(Self) -> Json
+pub fn SystemOneResponse::from_json(@json.Json) -> Self raise
+pub fn SystemOneResponse::to_json(Self) -> @json.Json
 
 // Type aliases
 

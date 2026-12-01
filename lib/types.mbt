@@ -1,11 +1,12 @@
 ///|
 /// Errors surfaced by the TypeSafe AI client.
+#derive(Debug)
 pub(all) suberror ApiError {
   /// Non-2xx HTTP response: (status code, reason phrase, response body).
-  Http(Int, String, String)
+  Http(Int32, String, String)
   /// The server answered 2xx but the body was not the expected shape.
   InvalidResponse(String)
-} derive(Debug)
+}
 
 ///|
 /// A typed question to ask about the `state`. Mirrors the three TypeSafe
@@ -43,8 +44,8 @@ pub(all) struct SystemOneRequest {
 pub(all) struct SystemOneResponse {
   model : String
   answers : Map[String, Answer]
-  input_tokens : Int
-  output_tokens : Int
+  input_tokens : Int32
+  output_tokens : Int32
 }
 
 ///|

@@ -5,16 +5,16 @@
 struct Options {
   log : String
   out : String
-  scale : Int
-  padding : Int
-  hold_cs : Int
-  max_cs : Int
+  scale : Int32
+  padding : Int32
+  hold_cs : Int32
+  max_cs : Int32
 }
 
 ///|
 struct MoveRecord {
   cell : String
-  elapsed_ms : Int
+  elapsed_ms : Int32
 }
 
 ///|
@@ -149,7 +149,7 @@ async fn build_gif(opts : Options) -> Unit {
 }
 
 ///|
-fn ms_to_cs(ms : Int) -> Int {
+fn ms_to_cs(ms : Int32) -> Int32 {
   if ms / 10 < 1 {
     1
   } else {
@@ -161,8 +161,8 @@ fn ms_to_cs(ms : Int) -> Int {
 fn make_frame(
   board : @gomoku.Board,
   opts : Options,
-  last : (Int, Int)?,
-  delay_cs : Int,
+  last : (Int32, Int32)?,
+  delay_cs : Int32,
 ) -> @gif.Frame {
   let size = board.size
   let fw = opts.padding * 2 + size * opts.scale
@@ -200,9 +200,9 @@ fn make_frame(
 ///|
 fn fill_rect(
   canvas : @gif.Canvas,
-  x0 : Int,
-  y0 : Int,
-  size : Int,
+  x0 : Int32,
+  y0 : Int32,
+  size : Int32,
   color : @gif.Rgba,
 ) -> Unit {
   for dy in 0..<size {
@@ -213,7 +213,7 @@ fn fill_rect(
 }
 
 ///|
-fn parse_log(text : String) -> (Int, Array[MoveRecord], Int, String) {
+fn parse_log(text : String) -> (Int32, Array[MoveRecord], Int32, String) {
   let mut board_size = 0
   let moves : Array[MoveRecord] = []
   let mut total_ms = 0
@@ -279,7 +279,7 @@ fn opt_value(matches : @argparse.Matches, key : String) -> String? {
 }
 
 ///|
-fn int_option(matches : @argparse.Matches, key : String, dflt : Int) -> Int {
+fn int_option(matches : @argparse.Matches, key : String, dflt : Int32) -> Int32 {
   match opt_value(matches, key) {
     Some(t) => @string.from_str(t) catch { _ => dflt }
     None => dflt
